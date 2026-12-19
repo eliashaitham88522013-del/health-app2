@@ -1,4 +1,4 @@
-const CACHE = "health-pwa-v1";
+const CACHE = "health-pwa-v2";
 const FILES = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
