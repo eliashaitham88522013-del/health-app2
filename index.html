@@ -40,7 +40,6 @@
       <h1>خطوة وماي</h1>
       <button id="editBtn" class="gray-btn hide" type="button">تعديل بياناتي</button>
     </div>
-
     <div id="setupBox" class="card">
       <h2>إعداد ملفك الصحي</h2>
       <label>الاسم</label>
@@ -71,7 +70,6 @@
       <button id="saveBtn" class="main-btn" type="button">احفظ وابدأ المتابعة</button>
       <div id="errMsg" class="err"></div>
     </div>
-
     <div id="dashBox" class="hide">
       <div class="card">
         <div id="helloTxt" class="big"></div>
@@ -79,7 +77,6 @@
         <div class="bar"><i id="calFill"></i></div>
         <div id="calTxt" class="sub"></div>
       </div>
-
       <div class="card">
         <h2>شرب الماء</h2>
         <div id="waterTxt" class="big"></div>
@@ -90,7 +87,6 @@
           <button id="wReset" class="gray-btn" type="button">تصفير</button>
         </div>
       </div>
-
       <div class="card">
         <h2>الخطوات</h2>
         <div id="stepsTxt" class="big"></div>
@@ -105,7 +101,6 @@
           <button id="sSet" class="gray-btn" type="button">تحديث</button>
         </div>
       </div>
-
       <div class="card">
         <h2>وجبات اليوم</h2>
         <div class="grid">
@@ -122,76 +117,6 @@
       </div>
     </div>
   </div>
-
-  <script>
-    function el(id) { return document.getElementById(id); }
-    var PKEY = "km_profile_v2";
-    var AKEY = "km_gemini_v2";
-    function dkey() { return "km_day_" + new Date().toISOString().slice(0, 10); }
-    function getObj(k, fb) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : fb; } catch (e) { return fb; } }
-    function setObj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-    function getDay() { var d = getObj(dkey(), null); return d ? d : { water: 0, steps: 0, meals: new Array() }; }
-    function draw() {
-      var p = getObj(PKEY, null);
-      el("setupBox").className = p ? "card hide" : "card";
-      el("dashBox").className = p ? "" : "hide";
-      el("editBtn").className = p ? "gray-btn" : "gray-btn hide";
-      if (!p) return;
-      var bmr = 10 * p.w + 6.25 * p.h - 5 * p.a + (p.s === "male" ? 5 : -161);
-      var tdee = bmr * p.act;
-      var raw = p.g === "lose" ? tdee - 400 : (p.g === "gain" ? tdee + 300 : tdee);
-      var calGoal = Math.max(p.s === "male" ? 1500 : 1200, Math.round(raw));
-      var watGoal = Math.min(4500, Math.max(1500, Math.round(p.w * 35)));
-      var bmi = (p.w / ((p.h / 100) * (p.h / 100))).toFixed(1);
-      var d = getDay();
-      var eaten = 0;
-      d.meals.forEach(function (m) { eaten += Number(m.c) || 0; });
-      el("helloTxt").textContent = "أهلاً " + p.n;
-      el("bmiTxt").textContent = "الوزن " + p.w + " كجم • الطول " + p.h + " سم • الكتلة " + bmi;
-      el("calFill").style.width = Math.min(100, (eaten / calGoal) * 100) + "%";
-      el("calTxt").textContent = "السعرات: " + eaten + " / " + calGoal;
-      el("waterTxt").textContent = d.water + " / " + watGoal + " مل";
-      el("waterFill").style.width = Math.min(100, (d.water / watGoal) * 100) + "%";
-      el("stepsTxt").textContent = d.steps + " / " + p.st + " خطوة";
-      el("stepsFill").style.width = Math.min(100, (d.steps / p.st) * 100) + "%";
-      var box = el("mList");
-      box.innerHTML = "";
-      d.meals.forEach(function (m, idx) {
-        var row = document.createElement("div");
-        row.className = "item";
-        var sp = document.createElement("span");
-        sp.textContent = m.n + " — " + m.c + " سعرة";
-        var del = document.createElement("button");
-        del.type = "button";
-        del.className = "gray-btn";
-        del.textContent = "حذف";
-        del.onclick = function () { var c = getDay(); c.meals.splice(idx, 1); setObj(dkey(), c); draw(); };
-        row.appendChild(sp);
-        row.appendChild(del);
-        box.appendChild(row);
-      });
-    }
-    el("saveBtn").onclick = function () {
-      var n = el("inName").value.trim();
-      var w = parseFloat(el("inWeight").value);
-      var h = parseFloat(el("inHeight").value);
-      var a = parseInt(el("inAge").value, 10);
-      var st = parseInt(el("inSteps").value, 10) || 8000;
-      if (!n || isNaN(w) || isNaN(h) || isNaN(a)) {
-        el("errMsg").textContent = "اكتب الاسم والوزن والطول والعمر.";
-        return;
-      }
-      el("errMsg").textContent = "";
-      setObj(PKEY, { n: n, w: w, h: h, a: a, s: el("inSex").value, act: parseFloat(el("inAct").value), g: el("inGoal").value, st: st });
-      draw();
-    };
-    el("editBtn").onclick = function () {
-      el("setupBox").className = "card";
-      el("dashBox").className = "hide";
-    };
-    el("w250").onclick = function () { var d = getDay(); d.water += 250; setObj(dkey(), d); draw(); };
-    el("w500").onclick = function () { var d = getDay(); d.water += 500; setObj(dkey(), d); draw(); };
-    el("wReset").onclick = function () { var d = getDay(); d.water = 0; setObj(dkey(), d); draw(); };
-    el("s500").onclick = function () { var d = getDay(); d.steps += 500; setObj(dkey(), d); draw(); };
-    el("s1000").onclick = function () { var d = getDay(); d.steps += 1000; setObj(dkey(), d); draw(); };
-    el("sReset").onclick = function () { var d = getDay(); d.steps = 0; setObj(dkey(), d); draw(); };
+  <script src="app.js?v=3"></script>
+</body>
+</html>
