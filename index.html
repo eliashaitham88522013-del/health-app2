@@ -74,7 +74,8 @@
         <label for="stepsGoal">هدف الخطوات اليومي</label>
         <input id="stepsGoal" type="number" min="1000" max="40000" step="500" value="8000" required />
         <div class="note">مخصص للبالغين (18+). الحد الأدنى الآمن 1200 سعرة للإناث و1500 للذكور؛ استشر طبيباً عند وجود مرض مزمن أو دوخة مستمرة.</div>
-        <button class="btn-primary" type="submit">احفظ وابدأ المتابعة</button>
+        <button id="saveProfileBtn" class="btn-primary" type="button">احفظ وابدأ المتابعة</button>
+        <div id="setupErr" class="muted" style="color:#dc2626;margin-top:8px"></div>
       </form>
     </section>
 
@@ -119,7 +120,7 @@
             <input id="mealName" type="text" required placeholder="اسم الوجبة" />
             <input id="mealCals" type="number" min="1" max="4000" required placeholder="السعرات" />
           </div>
-          <button class="btn-primary" type="submit">إضافة الوجبة</button>
+          <button id="addMealBtn" class="btn-primary" type="button">إضافة الوجبة</button>
         </form>
         <div class="ai-box">
           <input id="geminiKey" type="password" placeholder="الصق مفتاح Gemini API هنا (يُحفظ بجوالك فقط)" />
@@ -163,16 +164,15 @@
       $("dashboardScreen").classList.toggle("hidden", !p);
       $("editProfileBtn").classList.toggle("hidden", !p);
       if (!p) return;
-      const t = targets(p), d = getDay();
+      const t = targets(p);
+      const d = getDay();
       const eaten = d.meals.reduce((s, m) => s + m.cals, 0);
-      $("greeting").textContent = `أهلاً ${p.name}`;
-      $("bmiLine").textContent = `الوزن ${p.weight} كجم • الطول ${p.height} سم • مؤشر الكتلة ${t.bmi}`;
+      $("greeting").textContent = "أهلاً " + p.name;
+      $("bmiLine").textContent = "الوزن " + p.weight + " كجم • الطول " + p.height + " سم • مؤشر الكتلة " + t.bmi;
       $("calBar").style.width = Math.min(100, (eaten / t.calories) * 100) + "%";
-      $("calText").textContent = `السعرات: ${eaten} من ${t.calories} (المتبقي ${Math.max(0, t.calories - eaten)})`;
-      $("waterValue").textContent = `${d.waterMl} / ${t.waterMl} مل`;
+      $("calText").textContent = "السعرات: " + eaten + " من " + t.calories + " (المتبقي " + Math.max(0, t.calories - eaten) + ")";
+      $("waterValue").textContent = d.waterMl + " / " + t.waterMl + " مل";
       $("waterBar").style.width = Math.min(100, (d.waterMl / t.waterMl) * 100) + "%";
-      $("stepsValue").textContent = `${d.steps} / ${p.stepsGoal} خطوة`;
+      $("stepsValue").textContent = d.steps + " / " + p.stepsGoal + " خطوة";
       $("stepsBar").style.width = Math.min(100, (d.steps / p.stepsGoal) * 100) + "%";
       const list = $("mealsList");
-      list.innerHTML = d.meals.length ? "" : '<div class="muted">لا توجد وجبات مسجلة اليوم بعد.</div>';
-      d.meals.forEach((m, i) => {
