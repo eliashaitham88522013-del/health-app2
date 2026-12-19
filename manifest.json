@@ -2,8 +2,8 @@
   "id": "/health-app2/",
   "name": "خطوة وماي — تطبيقي الصحي",
   "short_name": "خطوة وماي",
-  "start_url": "https://github.io",
-  "scope": "https://github.io",
+  "start_url": "/health-app2/index.html",
+  "scope": "/health-app2/",
   "display": "standalone",
   "background_color": "#0f766e",
   "theme_color": "#0f766e",
@@ -11,13 +11,13 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "https://github.io",
+      "src": "/health-app2/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://github.io",
+      "src": "/health-app2/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
