@@ -1,0 +1,10 @@
+{
+  "name": "خطوة وماي — تطبيقي الصحي",
+  "short_name": "خطوة وماي",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "ar"
+}
